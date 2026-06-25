@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据分析演示 Demo</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --panel-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #dbe2ea;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --success: #16a34a;
+      --warning: #ea580c;
+      --danger: #dc2626;
+      --purple: #7c3aed;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 28px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      padding: 0 8px 16px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.12);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-button:hover,
+    .nav-button.active {
+      background: rgba(59, 130, 246, 0.16);
+      color: #eff6ff;
+    }
+
+    .nav-indent {
+      padding-left: 30px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .content {
+      flex: 1;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .page-subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      color: var(--primary);
+      padding: 10px 14px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .page-section {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.split {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+
+    .grid.double {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.triple {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .panel {
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .panel h3,
+    .panel h4 {
+      margin: 0;
+    }
+
+    .panel p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .list strong {
+      color: var(--text);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .metric-card {
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.04) 0%, rgba(255,255,255,0) 100%), var(--panel);
+      border: 1px solid rgba(37, 99, 235, 0.08);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .metric-name {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .state {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .state.success {
+      background: rgba(22, 163, 74, 0.12);
+      color: var(--success);
+    }
+
+    .state.warning {
+      background: rgba(234, 88, 12, 0.12);
+      color: var(--warning);
+    }
+
+    .state.danger {
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--danger);
+    }
+
+    .sparkline {
+      display: flex;
+      gap: 6px;
+      align-items: flex-end;
+      height: 60px;
+    }
+
+    .sparkline span {
+      flex: 1;
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.95) 0%, rgba(37, 99, 235, 0.38) 100%);
+      border-radius: 999px 999px 6px 6px;
+      min-height: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .select,
+    .button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .select:focus,
+    .button:focus {
+      outline: none;
+      border-color: rgba(37, 99, 235, 0.45);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .button {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .button.secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid rgba(37, 99, 235, 0.18);
+      background: rgba(37, 99, 235, 0.05);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .summary-item {
+      background: var(--panel-soft);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .summary-item .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .summary-item .value {
+      margin-top: 10px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chart-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .note {
+      border-left: 4px solid var(--primary);
+      background: rgba(37, 99, 235, 0.06);
+      color: #1d4ed8;
+      padding: 12px 14px;
+      border-radius: 12px;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: rgba(37, 99, 235, 0.04);
+    }
+
+    .highlight {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline-item {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(241,245,249,0.94) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .timeline-item strong {
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .split-panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .funnel-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .funnel-step {
+      border-radius: 16px;
+      padding: 16px;
+      color: #fff;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .funnel-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .funnel-arrow-icon {
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .funnel-arrow-rate strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .step-1 { background: #1d4ed8; }
+    .step-2 { background: #2563eb; }
+    .step-3 { background: #3b82f6; }
+    .step-4 { background: #60a5fa; color: #0f172a; }
+
+    .stepper {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .step {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .step.active {
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+      border-color: rgba(37, 99, 235, 0.22);
+    }
+
+    .analysis-card {
+      background: linear-gradient(120deg, #eff6ff 0%, #eef2ff 100%);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      border: 1px solid rgba(99, 102, 241, 0.12);
+    }
+
+    .success-text {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .danger-text {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: 240px;
+      display: block;
+    }
+
+    @media (max-width: 1200px) {
+      .metric-grid,
+      .summary-grid,
+      .grid.triple,
+      .grid.double,
+      .grid.split,
+      .split-panels {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>数据分析演示</h1>
+        <p>围绕 AI 搜索功能的异常定位、原因拆解与验证流程，做成可操作的课堂 Demo。</p>
+      </div>
+      <div class="nav-group">
+        <button class="nav-button active" data-page="implementation">🧭 实施清单</button>
+        <button class="nav-button" data-page="event-management">🗂️ 事件管理</button>
+        <button class="nav-button" data-page="metric-dashboard">📈 指标监控</button>
+        <button class="nav-button nav-indent" data-page="event-filter">└ 属性筛选</button>
+        <button class="nav-button nav-indent" data-page="event-segment">└ 用户分群</button>
+        <button class="nav-button" data-page="funnel-analysis">🔄 漏斗分析</button>
+        <button class="nav-button" data-page="ab-test">🧪 AB 测试</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div>
+          <h1 class="page-title" id="page-title">实施清单</h1>
+          <div class="page-subtitle" id="page-subtitle">这版演示页以“操作路径演示”为目标，重点补齐下拉框、条件切换、分组切换和步骤联动。</div>
+        </div>
+        <div class="badge">课堂模式 · 可直接演示</div>
+      </div>
+
+      <section id="page-implementation" class="page-section">
+        <div class="panel">
+          <h3>这次改动做了什么</h3>
+          <ul class="list">
+            <li><strong>交互目标</strong>：把分析页从静态讲稿改成可操作页面，支持筛选、切换和结果联动。</li>
+            <li><strong>事件分析 · 属性筛选</strong>：增加事件选择器、指标选择器、筛选条件切换、价格分段切换。</li>
+            <li><strong>事件分析 · 用户分群</strong>：增加分组维度、指标类型、时间范围、渠道观察维度切换。</li>
+            <li><strong>漏斗分析</strong>：增加分组对比模式和聚焦环节切换，让讲解能按步骤推进。</li>
+            <li><strong>AB 测试</strong>：保留步骤切换，同时增加上一步/下一步按钮，模拟课堂操作流程。</li>
+          </ul>
+        </div>
+        <div class="grid split">
+          <div class="panel">
+            <h3>演示主线</h3>
+            <div class="timeline">
+              <div class="timeline-item"><strong>1. 指标监控</strong><div class="page-subtitle">先从整体指标趋势里发现 AI 搜索加购率异常下滑。</div></div>
+              <div class="timeline-item"><strong>2. 事件分析</strong><div class="page-subtitle">再通过属性筛选和用户分群，定位异常集中在哪类用户、哪类场景。</div></div>
+              <div class="timeline-item"><strong>3. 漏斗分析</strong><div class="page-subtitle">进一步拆解是在哪一步发生明显流失。</div></div>
+              <div class="timeline-item"><strong>4. AB 测试</strong><div class="page-subtitle">最后把优化方案转成实验设计，证明方案是否真的有效。</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>课堂讲解建议</h3>
+            <ul class="list">
+              <li>先点开各个下拉框，让学员意识到这不是静态截图，而是真实可操作的分析页。</li>
+              <li>属性筛选页建议先演示默认趋势，再切换到价格区间 / 结果状态对比。</li>
+              <li>用户分群页重点强调“整体异常常常只是结构异常的表象”。</li>
+              <li>AB 测试页可结合上下步按钮，模拟完整分析汇报。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-event-management" class="page-section hidden">
+        <div class="panel">
+          <h3>事件管理总览</h3>
+          <p>后续所有分析都建立在这些事件与属性上，因此这里先让学员理解“有什么数据可以用”。</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>事件名</th>
+                <th>说明</th>
+                <th>关键属性</th>
+              </tr>
+            </thead>
+            <tbody id="event-management-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="page-metric-dashboard" class="page-section hidden">
+        <div class="metric-grid" id="metric-grid"></div>
+        <div class="panel chart-box">
+          <div class="chart-title">
+            <div>
+              <h3>核心指标 30 天趋势</h3>
+              <p>支持按指标开关切换展示。默认展示最能说明问题的两条主线。</p>
+            </div>
+            <div class="chip-group" id="trend-toggle"></div>
+          </div>
+          <svg id="trend-chart" class="svg-chart" viewBox="0 0 760 240" preserveAspectRatio="none"></svg>
+          <div class="note" id="metric-alert"></div>
+        </div>
+      </section>
+
+      <section id="page-event-filter" class="page-section hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="field">
+              <label for="filter-event">事件筛选器</label>
+              <select id="filter-event" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="filter-metric">指标选择器</label>
+              <select id="filter-metric" class="select">
+                <option value="count">事件计数</option>
+                <option value="uv">独立用户数</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-range">时间筛选器</label>
+              <select id="filter-range" class="select">
+                <option value="30d">近 30 天</option>
+                <option value="14d">近 14 天</option>
+                <option value="7d">近 7 天</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-attribute">属性筛选</label>
+              <select id="filter-attribute" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="filter-attribute-value">属性值</label>
+              <select id="filter-attribute-value" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="filter-compare">对比查看</label>
+              <select id="filter-compare" class="select"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="filter-summary"></div>
+
+        <div class="panel chart-box">
+          <div class="chart-title">
+            <div>
+              <h3 id="filter-trend-title">近 30 天 AI 搜索后加购趋势</h3>
+              <p id="filter-trend-badge">默认按时间维度展示</p>
+            </div>
+            <div class="badge" id="filter-compare-hint">可切换属性和对比维度</div>
+          </div>
+          <svg id="filter-trend-chart" class="svg-chart" viewBox="0 0 760 240" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="panel">
+          <div class="chart-title">
+            <div>
+              <h3 id="filter-table-title">分组对比明细</h3>
+              <p>切换属性条件后，下面的对比表会同步变化。</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="filter-table-head"></thead>
+              <tbody id="filter-table-body"></tbody>
+            </table>
+          </div>
+          <div class="note" style="margin-top:16px;" id="filter-conclusion"></div>
+        </div>
+      </section>
+
+      <section id="page-event-segment" class="page-section hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="field">
+              <label for="segment-group">分组维度</label>
+              <select id="segment-group" class="select">
+                <option value="user_type">新老用户</option>
+                <option value="channel_source">渠道来源</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="segment-metric">指标类型</label>
+              <select id="segment-metric" class="select">
+                <option value="conversion">加购转化率</option>
+                <option value="clickRate">点击率</option>
+                <option value="addCartCount">加购数</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="segment-range">时间范围</label>
+              <select id="segment-range" class="select">
+                <option value="30d">近 30 天</option>
+                <option value="14d">近 14 天</option>
+                <option value="7d">近 7 天</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="segment-side">补充观察</label>
+              <select id="segment-side" class="select">
+                <option value="channel">渠道拆分</option>
+                <option value="journey">行为特征</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid split">
+          <div class="panel chart-box" style="padding: 16px;">
+            <div class="chart-title"><h3 id="segment-chart-title">新老用户加购转化率对比</h3></div>
+            <svg id="segment-chart" class="svg-chart" viewBox="0 0 520 240" preserveAspectRatio="none"></svg>
+            <div class="summary-grid" id="segment-summary"></div>
+          </div>
+          <div class="panel">
+            <h3>补充观察</h3>
+            <div id="segment-side-content"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead id="segment-table-head"></thead>
+              <tbody id="segment-table-body"></tbody>
+            </table>
+          </div>
+          <div class="note" style="margin-top:16px;" id="segment-conclusion"></div>
+        </div>
+      </section>
+
+      <section id="page-funnel-analysis" class="page-section hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="field">
+              <label for="funnel-group">对比模式</label>
+              <select id="funnel-group" class="select">
+                <option value="user_type">新用户 vs 老用户</option>
+                <option value="channel_source">网页端 vs 苹果端</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="funnel-focus">聚焦环节</label>
+              <select id="funnel-focus" class="select">
+                <option value="step12">提交搜索 → 查看结果页（基本无差异）</option>
+                <option value="step23">查看结果页 → 点击商品（最大差异）</option>
+                <option value="behavior">行为补充指标</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-panels">
+          <div class="panel funnel-box">
+            <h3 id="funnel-left-title">新用户漏斗</h3>
+            <div id="funnel-left"></div>
+          </div>
+          <div class="panel funnel-box">
+            <h3 id="funnel-right-title">老用户漏斗</h3>
+            <div id="funnel-right"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>讲解聚焦</h3>
+          <div id="funnel-focus-content" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <section id="page-ab-test" class="page-section hidden">
+        <div class="stepper" id="ab-stepper"></div>
+        <div class="panel" id="ab-content"></div>
+        <div class="toolbar" style="margin-top: 18px; justify-content: space-between;">
+          <button class="button secondary" id="ab-prev">上一步</button>
+          <button class="button" id="ab-next">下一步</button>
+        </div>
+        <div class="analysis-card">
+          <div>
+            <h3>关键结论</h3>
+            <p>从发现数据异常，到拆解原因，再到实验验证，这条分析链已经形成完整闭环，适合直接用于课堂演示和案例讲解。</p>
+          </div>
+          <button class="button" data-goto="implementation">返回实施清单 →</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const pages = {
+      implementation: {
+        title: '实施清单',
+        subtitle: '这版演示页以“操作路径演示”为目标，重点补齐下拉框、条件切换、分组切换和步骤联动。'
+      },
+      'event-management': {
+        title: '事件管理',
+        subtitle: '课程过渡页。先让学员理解：后续所有分析都建立在这套埋点定义与用户属性之上。'
+      },
+      'metric-dashboard': {
+        title: '指标监控',
+        subtitle: '从全局指标看板和 30 天趋势切入，先定位最值得优先排查的异常。'
+      },
+      'event-filter': {
+        title: '事件分析 · 属性筛选',
+        subtitle: '通过时间、事件属性和对比维度的真实切换，演示如何一步步把问题缩小范围。'
+      },
+      'event-segment': {
+        title: '事件分析 · 用户分群',
+        subtitle: '通过分组维度、指标口径和时间范围切换，确认异常主要集中在哪类用户。'
+      },
+      'funnel-analysis': {
+        title: '漏斗分析',
+        subtitle: '通过分组模式和聚焦环节切换，定位流失最严重的具体步骤。'
+      },
+      'ab-test': {
+        title: 'AB 测试',
+        subtitle: '用步骤切换和上下步演示，完整串起实验设计、过程数据和结果判断。'
+      }
+    };
+
+    const data = {
+      events: [
+        ['提交 AI 搜索', '用户输入搜索词并提交', '搜索词、商品类目、搜索来源页、用户类型'],
+        ['查看搜索结果页', '系统展示 AI 搜索结果', '结果数量、是否有结果、响应时长、推荐商品数、搜索词长度'],
+        ['点击搜索结果', '用户点击某个推荐商品', '商品编号、商品名称、商品价格、商品类目、结果位置、是否点击广告位'],
+        ['AI 搜索后加购', '用户在 AI 搜索链路中完成加购', '商品编号、商品名称、商品价格、购买数量、是否使用优惠券、结果状态'],
+        ['收藏搜索结果商品', '用户将 AI 搜索结果中的商品加入收藏', '商品编号、商品价格、商品类目、收藏来源、结果状态']
+      ],
+      eventCatalog: {
+        submit_ai_search: {
+          label: '提交 AI 搜索',
+          metrics: {
+            count: '搜索提交次数',
+            uv: '发起搜索用户数'
+          },
+          attributes: [
+            { key: 'keyword_category', label: '搜索词类目', values: ['全部', '零食饮料', '个护清洁', '母婴用品', '家居百货'] },
+            { key: 'search_entry', label: '搜索入口', values: ['全部', '首页搜索框', '结果页追问', '活动页快捷入口'] },
+            { key: 'user_type', label: '用户类型', values: ['全部', '新用户', '老用户'] },
+            { key: 'channel_source', label: '渠道来源', values: ['全部', '苹果端', '安卓端', '网页端'] }
+          ]
+        },
+        view_search_result: {
+          label: '查看搜索结果页',
+          metrics: {
+            count: '结果页展示次数',
+            uv: '查看结果页用户数'
+          },
+          attributes: [
+            { key: 'result_status', label: '结果状态', values: ['全部', '有结果', '无结果'] },
+            { key: 'result_count_band', label: '结果数量区间', values: ['全部', '1 - 5 个', '6 - 10 个', '10 个以上'] },
+            { key: 'response_time_band', label: '响应时长区间', values: ['全部', '1 秒内', '1 - 2 秒', '2 秒以上'] },
+            { key: 'channel_source', label: '渠道来源', values: ['全部', '苹果端', '安卓端', '网页端'] }
+          ]
+        },
+        ai_search_click: {
+          label: '点击搜索结果',
+          metrics: {
+            count: '点击次数',
+            uv: '点击用户数'
+          },
+          attributes: [
+            { key: 'price_band', label: '商品价格区间', values: ['全部', '0 - 50 元', '51 - 100 元', '101 - 200 元', '200 元以上'] },
+            { key: 'result_position', label: '结果位置', values: ['全部', '前 3 位', '4 - 10 位', '10 位以后'] },
+            { key: 'product_category', label: '商品类目', values: ['全部', '零食饮料', '个护清洁', '母婴用品', '家居百货'] },
+            { key: 'channel_source', label: '渠道来源', values: ['全部', '苹果端', '安卓端', '网页端'] }
+          ]
+        },
+        click_add_cart_after_ai: {
+          label: 'AI 搜索后加购',
+          metrics: {
+            count: '加购事件数',
+            uv: '发生加购用户数'
+          },
+          attributes: [
+            { key: 'result_status', label: '结果状态', values: ['全部', '有结果', '无结果'] },
+            { key: 'price_band', label: '商品价格区间', values: ['全部', '0 - 50 元', '51 - 100 元', '101 - 200 元', '200 元以上'] },
+            { key: 'coupon_usage', label: '是否使用优惠券', values: ['全部', '使用优惠券', '未使用优惠券'] },
+            { key: 'product_category', label: '商品类目', values: ['全部', '零食饮料', '个护清洁', '母婴用品', '家居百货'] }
+          ]
+        },
+        favorite_ai_result: {
+          label: '收藏搜索结果商品',
+          metrics: {
+            count: '收藏事件数',
+            uv: '发生收藏用户数'
+          },
+          attributes: [
+            { key: 'price_band', label: '商品价格区间', values: ['全部', '0 - 50 元', '51 - 100 元', '101 - 200 元', '200 元以上'] },
+            { key: 'favorite_source', label: '收藏来源', values: ['全部', '结果页商品卡片', '详情页加心按钮', '浮层快捷收藏'] },
+            { key: 'product_category', label: '商品类目', values: ['全部', '零食饮料', '个护清洁', '母婴用品', '家居百货'] },
+            { key: 'channel_source', label: '渠道来源', values: ['全部', '苹果端', '安卓端', '网页端'] }
+          ]
+        }
+      },
+      userAttributeCatalog: [
+        { key: 'user_type', label: '用户类型', values: ['全部', '新用户', '老用户'] },
+        { key: 'channel_source', label: '渠道来源', values: ['全部', '苹果端', '安卓端', '网页端'] },
+        { key: 'city_tier', label: '城市等级', values: ['全部', '一线城市', '新一线', '二线及以下'] },
+        { key: 'is_member', label: '是否会员', values: ['全部', '会员', '非会员'] }
+      ],
+      filterComparisonCatalog: {
+        result_status: '结果状态',
+        price_band: '商品价格区间',
+        coupon_usage: '是否使用优惠券',
+        product_category: '商品类目',
+        keyword_category: '搜索词类目',
+        search_entry: '搜索入口',
+        user_type: '用户类型',
+        channel_source: '渠道来源',
+        city_tier: '城市等级',
+        is_member: '是否会员',
+        result_count_band: '结果数量区间',
+        response_time_band: '响应时长区间',
+        result_position: '结果位置',
+        favorite_source: '收藏来源'
+      },
+      metrics: [
+        { name: 'AI 搜索独立解决率', value: '54.2%', status: 'warning', label: '低于目标 8.8pct', trend: [54,55,54,56,55,54,53,54,55,54,54,54] },
+        { name: '转人工率', value: '21.8%', status: 'warning', label: '高于目标 4.8pct', trend: [18,18,19,19,20,20,21,21,22,22,22,22] },
+        { name: '平均响应时长', value: '1.8 秒', status: 'success', label: '低于 2.0 秒', trend: [16,17,17,18,18,19,18,18,18,17,18,18] },
+        { name: 'AI 搜索→加购转化率', value: '3.0%', status: 'danger', label: '严重异常 ↓62.5%', trend: [8,8,7,7,6,6,5,5,4,4,3,3] }
+      ],
+      trendDays: Array.from({ length: 30 }, (_, index) => ({
+        day: index + 1,
+        solveRate: [62,61,63,60,59,60,58,57,56,58,57,56,55,55,54,53,52,52,51,50,50,49,49,48,48,47,46,45,45,44][index],
+        transferRate: [13,13,14,14,15,15,15,16,16,16,17,17,17,18,18,18,19,19,19,20,20,20,21,21,21,22,22,22,22,23][index],
+        addCartRate: [8,8,8,7.5,7.3,7.2,7.0,6.8,6.5,6.4,6.2,6.0,5.8,5.7,5.5,5.2,5.0,4.9,4.6,4.5,4.2,4.1,3.9,3.8,3.6,3.4,3.3,3.2,3.1,3.0][index]
+      })),
+      filterAnalytics: {
+        click_add_cart_after_ai: {
+          count: {
+            label: '加购事件数',
+            summary: {
+              '30d': [['近 30 天加购事件数', '1,062'], ['日均加购事件数', '35.4'], ['有结果场景占比', '92.4%'], ['高价商品占比', '2.1%']],
+              '14d': [['近 14 天加购事件数', '412'], ['日均加购事件数', '29.4'], ['有结果场景占比', '90.1%'], ['高价商品占比', '4.9%']],
+              '7d': [['近 7 天加购事件数', '146'], ['日均加购事件数', '20.9'], ['有结果场景占比', '86.3%'], ['高价商品占比', '6.8%']]
+            },
+            trend: {
+              '30d': [52,49,50,47,45,42,40,39,38,36,37,35,34,33,31,32,30,29,30,27,28,26,25,24,23,24,22,21,20,19],
+              '14d': [38,37,35,34,32,31,30,28,27,26,25,24,23,22],
+              '7d': [26,24,23,21,19,18,15]
+            },
+            compare: {
+              price_band: {
+                '30d': { title: '按商品价格区间对比', head: ['商品价格区间', '加购事件数', '占比', '加购转化率'], rows: [['0 - 50 元', '632', '59.5%', '4.3%'], ['51 - 100 元', '296', '27.9%', '3.0%'], ['101 - 200 元', '111', '10.5%', '1.7%'], ['200 元以上', '23', '2.1%', '0.5%']], conclusion: '加购量主要来自低价商品，高价商品几乎没有贡献。', hint: '适合说明结构贡献。' },
+                '14d': { title: '按商品价格区间对比', head: ['商品价格区间', '加购事件数', '占比', '加购转化率'], rows: [['0 - 50 元', '214', '51.9%', '3.1%'], ['51 - 100 元', '118', '28.6%', '2.6%'], ['101 - 200 元', '60', '14.6%', '1.9%'], ['200 元以上', '20', '4.9%', '1.0%']], conclusion: '近 14 天高价商品贡献略升，但整体仍低。', hint: '适合讲结构变化。' },
+                '7d': { title: '按商品价格区间对比', head: ['商品价格区间', '加购事件数', '占比', '加购转化率'], rows: [['0 - 50 元', '74', '50.7%', '2.3%'], ['51 - 100 元', '39', '26.7%', '1.8%'], ['101 - 200 元', '23', '15.8%', '1.4%'], ['200 元以上', '10', '6.8%', '0.9%']], conclusion: '最近一周加购量整体下降，高价商品占比略升但效率仍低。', hint: '可说明“高价量占比上升不代表质量改善”。' }
+              },
+              result_status: {
+                '30d': { title: '按结果状态对比', head: ['结果状态', '加购事件数', '点击后加购率', '平均浏览时长'], rows: [['有结果', '981', '4.2%', '21.6 秒'], ['无结果', '81', '0.6%', '4.3 秒']], conclusion: '是否有结果对后续加购影响极大，是最直接的解释变量。', hint: '适合说明“无结果伤害了转化”。' },
+                '14d': { title: '按结果状态对比', head: ['结果状态', '加购事件数', '点击后加购率', '平均浏览时长'], rows: [['有结果', '371', '3.8%', '18.9 秒'], ['无结果', '41', '0.5%', '3.8 秒']], conclusion: '近 14 天无结果问题仍明显。', hint: '可引导到漏斗分析。' },
+                '7d': { title: '按结果状态对比', head: ['结果状态', '加购事件数', '点击后加购率', '平均浏览时长'], rows: [['有结果', '126', '2.7%', '16.5 秒'], ['无结果', '20', '0.4%', '3.1 秒']], conclusion: '最近一周整体下降，但有结果与无结果间的差距依旧很大。', hint: '用于强调问题并未消失。' }
+              },
+              coupon_usage: {
+                '30d': { title: '按是否使用优惠券对比', head: ['优惠券使用情况', '加购事件数', '占比', '加购率'], rows: [['使用优惠券', '318', '29.9%', '5.1%'], ['未使用优惠券', '744', '70.1%', '2.4%']], conclusion: '优惠券能提升转化，但不是根因，因为大盘问题在无结果场景下更突出。', hint: '适合课堂问答：优惠券是不是万能解？' },
+                '14d': { title: '按是否使用优惠券对比', head: ['优惠券使用情况', '加购事件数', '占比', '加购率'], rows: [['使用优惠券', '126', '30.6%', '4.0%'], ['未使用优惠券', '286', '69.4%', '2.0%']], conclusion: '优惠券仍有帮助，但无法独立解释最近的恶化。', hint: '适合说明“相关不等于因果”。' },
+                '7d': { title: '按是否使用优惠券对比', head: ['优惠券使用情况', '加购事件数', '占比', '加购率'], rows: [['使用优惠券', '49', '33.6%', '3.1%'], ['未使用优惠券', '97', '66.4%', '1.7%']], conclusion: '最近一周优惠券用户占比略升，但整体转化仍低。', hint: '可用于比较局部改善与整体问题。' }
+              },
+              product_category: {
+                '30d': { title: '按商品类目对比', head: ['商品类目', '加购事件数', '无结果率', '加购率'], rows: [['零食饮料', '421', '11%', '4.1%'], ['个护清洁', '237', '17%', '3.0%'], ['母婴用品', '188', '21%', '2.4%'], ['家居百货', '216', '28%', '1.8%']], conclusion: '部分类目天然更容易无结果，可作为后续优化优先级参考。', hint: '适合讲"先做高影响类目"。' },
+                '14d': { title: '按商品类目对比', head: ['商品类目', '加购事件数', '无结果率', '加购率'], rows: [['零食饮料', '153', '13%', '3.2%'], ['个护清洁', '90', '18%', '2.5%'], ['母婴用品', '74', '20%', '2.0%'], ['家居百货', '95', '29%', '1.4%']], conclusion: '家居百货类目近期问题最突出。', hint: '可引导学员思考类目供给差异。' },
+                '7d': { title: '按商品类目对比', head: ['商品类目', '加购事件数', '无结果率', '加购率'], rows: [['零食饮料', '58', '14%', '2.5%'], ['个护清洁', '29', '19%', '1.9%'], ['母婴用品', '25', '23%', '1.5%'], ['家居百货', '34', '31%', '1.1%']], conclusion: '最近一周家居百货仍最弱。', hint: '适合追加优化优先级讨论。' }
+              },
+              user_type: {
+                '30d': { title: '按用户类型对比', head: ['用户类型', '加购事件数', '占比', '加购率'], rows: [['新用户', '190', '17.9%', '1.5%'], ['老用户', '872', '82.1%', '8.0%']], conclusion: '新用户加购贡献极低，老用户贡献了绝大部分加购量。', hint: '适合引导到新用户专项优化。' },
+                '14d': { title: '按用户类型对比', head: ['用户类型', '加购事件数', '占比', '加购率'], rows: [['新用户', '68', '16.5%', '1.3%'], ['老用户', '344', '83.5%', '7.6%']], conclusion: '近 14 天新用户加购率持续走低。', hint: '可衔接 AB 测试设计。' },
+                '7d': { title: '按用户类型对比', head: ['用户类型', '加购事件数', '占比', '加购率'], rows: [['新用户', '22', '15.1%', '1.1%'], ['老用户', '124', '84.9%', '7.2%']], conclusion: '最近一周新用户几乎没有有效加购。', hint: '适合说明问题正在恶化。' }
+              },
+              channel_source: {
+                '30d': { title: '按渠道来源对比', head: ['渠道', '加购事件数', '无结果率', '加购率'], rows: [['苹果端', '440', '12%', '5.8%'], ['安卓端', '362', '16%', '4.9%'], ['网页端', '260', '27%', '3.7%']], conclusion: '网页端加购率最弱，但新用户问题在所有渠道都存在。', hint: '适合说明渠道不是唯一解释变量。' },
+                '14d': { title: '按渠道来源对比', head: ['渠道', '加购事件数', '无结果率', '加购率'], rows: [['苹果端', '183', '13%', '5.3%'], ['安卓端', '148', '17%', '4.2%'], ['网页端', '81', '29%', '3.1%']], conclusion: '近期网页端加购率下降更明显。', hint: '可连接渠道流量质量。' },
+                '7d': { title: '按渠道来源对比', head: ['渠道', '加购事件数', '无结果率', '加购率'], rows: [['苹果端', '72', '14%', '4.9%'], ['安卓端', '45', '18%', '3.7%'], ['网页端', '29', '31%', '2.5%']], conclusion: '最近一周各渠道加购率都在下降。', hint: '适合说明大盘问题比渠道因素更根本。' }
+              },
+              city_tier: {
+                '30d': { title: '按城市等级对比', head: ['城市等级', '加购事件数', '无结果率', '加购率'], rows: [['一线城市', '287', '11%', '5.6%'], ['新一线', '372', '14%', '4.7%'], ['二线及以下', '403', '22%', '3.1%']], conclusion: '低线城市加购率明显偏低，但新用户问题是跨城市等级的。', hint: '适合说明为什么不能直接改版前后对比。' },
+                '14d': { title: '按城市等级对比', head: ['城市等级', '加购事件数', '无结果率', '加购率'], rows: [['一线城市', '118', '12%', '5.1%'], ['新一线', '155', '15%', '4.1%'], ['二线及以下', '139', '23%', '2.8%']], conclusion: '近期低线城市占比升高拖累整体加购率。', hint: '适合连接实验动机。' },
+                '7d': { title: '按城市等级对比', head: ['城市等级', '加购事件数', '无结果率', '加购率'], rows: [['一线城市', '44', '13%', '4.8%'], ['新一线', '55', '16%', '3.8%'], ['二线及以下', '47', '25%', '2.4%']], conclusion: '最近一周低线城市加购更弱。', hint: '说明外部结构会扰动判断。' }
+              },
+              is_member: {
+                '30d': { title: '按是否会员对比', head: ['会员状态', '加购事件数', '占比', '加购率'], rows: [['会员', '389', '36.6%', '6.1%'], ['非会员', '673', '63.4%', '2.6%']], conclusion: '会员加购率更高，但非会员基数大，新用户问题在会员和非会员中都存在。', hint: '适合做控制变量案例。' },
+                '14d': { title: '按是否会员对比', head: ['会员状态', '加购事件数', '占比', '加购率'], rows: [['会员', '152', '37.0%', '5.6%'], ['非会员', '260', '63.0%', '2.2%']], conclusion: '近期非会员占比更高，也会拉低大盘加购率。', hint: '可作为课堂讨论：运营活动影响多大？' },
+                '7d': { title: '按是否会员对比', head: ['会员状态', '加购事件数', '占比', '加购率'], rows: [['会员', '56', '38.4%', '5.1%'], ['非会员', '90', '61.6%', '1.9%']], conclusion: '最近一周非会员结构更重，整体加购率继续走低。', hint: '用于强调同时期随机对照的必要性。' }
+              }
+            }
+          },
+          uv: {
+            label: '发生加购用户数',
+            summary: {
+              '30d': [['近 30 天加购用户数', '856'], ['日均加购用户数', '28.5'], ['人均加购次数', '1.24'], ['无结果用户占比', '7.6%']],
+              '14d': [['近 14 天加购用户数', '336'], ['日均加购用户数', '24.0'], ['人均加购次数', '1.23'], ['无结果用户占比', '9.9%']],
+              '7d': [['近 7 天加购用户数', '121'], ['日均加购用户数', '17.3'], ['人均加购次数', '1.21'], ['无结果用户占比', '13.2%']]
+            },
+            trend: {
+              '30d': [44,43,42,40,39,37,35,34,33,31,31,30,29,28,27,27,26,25,25,24,24,23,22,21,21,20,20,19,18,18],
+              '14d': [31,30,29,28,27,26,25,24,24,23,22,21,20,19],
+              '7d': [21,20,19,18,16,15,12]
+            },
+            compare: {
+              price_band: {
+                '30d': { title: '按商品价格区间对比', head: ['商品价格区间', '加购用户数', '占比', '平均件数'], rows: [['0 - 50 元', '522', '61.0%', '1.3'], ['51 - 100 元', '215', '25.1%', '1.2'], ['101 - 200 元', '98', '11.4%', '1.1'], ['200 元以上', '21', '2.5%', '1.1']], conclusion: '从用户数看，低价商品仍是主要贡献来源。', hint: '适合说明“量从哪里来”。' },
+                '14d': { title: '按商品价格区间对比', head: ['商品价格区间', '加购用户数', '占比', '平均件数'], rows: [['0 - 50 元', '167', '49.7%', '1.2'], ['51 - 100 元', '96', '28.6%', '1.2'], ['101 - 200 元', '54', '16.1%', '1.1'], ['200 元以上', '19', '5.6%', '1.0']], conclusion: '近 14 天高价用户占比有所抬升，但依然不是主力。', hint: '可与事件数对照讲。' },
+                '7d': { title: '按商品价格区间对比', head: ['商品价格区间', '加购用户数', '占比', '平均件数'], rows: [['0 - 50 元', '57', '47.1%', '1.1'], ['51 - 100 元', '31', '25.6%', '1.1'], ['101 - 200 元', '22', '18.2%', '1.0'], ['200 元以上', '11', '9.1%', '1.0']], conclusion: '最近一周用户结构更分散，但高价段效率仍低。', hint: '适合说明结构变化不一定带来效率改善。' }
+              },
+              result_status: {
+                '30d': { title: '按结果状态对比', head: ['结果状态', '加购用户数', '用户加购率', '平均浏览时长'], rows: [['有结果', '791', '3.9%', '19.8 秒'], ['无结果', '65', '0.5%', '4.1 秒']], conclusion: '从用户视角看，有结果仍是决定性因素。', hint: '适合和事件数视角互证。' },
+                '14d': { title: '按结果状态对比', head: ['结果状态', '加购用户数', '用户加购率', '平均浏览时长'], rows: [['有结果', '304', '3.6%', '17.2 秒'], ['无结果', '32', '0.4%', '3.6 秒']], conclusion: '最近 14 天无结果用户几乎没有转化。', hint: '适合过渡到实验。' },
+                '7d': { title: '按结果状态对比', head: ['结果状态', '加购用户数', '用户加购率', '平均浏览时长'], rows: [['有结果', '105', '2.5%', '14.8 秒'], ['无结果', '16', '0.3%', '2.9 秒']], conclusion: '最近一周无结果对新用户伤害更大。', hint: '适合强调问题紧迫性。' }
+              },
+              coupon_usage: {
+                '30d': { title: '按是否使用优惠券对比', head: ['优惠券使用情况', '加购用户数', '加购率', '客单价'], rows: [['使用优惠券', '251', '4.8%', '76 元'], ['未使用优惠券', '605', '2.2%', '61 元']], conclusion: '优惠券对转化有促进，但不是核心问题。', hint: '可引导学员区分“辅助因素”和“根因”。' },
+                '14d': { title: '按是否使用优惠券对比', head: ['优惠券使用情况', '加购用户数', '加购率', '客单价'], rows: [['使用优惠券', '103', '3.7%', '82 元'], ['未使用优惠券', '233', '1.9%', '63 元']], conclusion: '最近 14 天优惠券拉动仍在，但幅度有限。', hint: '适合说明局部策略不能替代主方案。' },
+                '7d': { title: '按是否使用优惠券对比', head: ['优惠券使用情况', '加购用户数', '加购率', '客单价'], rows: [['使用优惠券', '41', '2.9%', '79 元'], ['未使用优惠券', '80', '1.6%', '65 元']], conclusion: '优惠券用户表现更好，但整体问题仍未解决。', hint: '课堂上可追问：为什么不只发券？' }
+              },
+              product_category: {
+                '30d': { title: '按商品类目对比', head: ['商品类目', '加购用户数', '无结果率', '收藏率'], rows: [['零食饮料', '350', '11%', '9.2%'], ['个护清洁', '192', '17%', '7.8%'], ['母婴用品', '138', '21%', '6.9%'], ['家居百货', '176', '28%', '5.5%']], conclusion: '家居百货无结果率高，用户对结果不满意时更少继续探索。', hint: '适合引导到供给问题。' },
+                '14d': { title: '按商品类目对比', head: ['商品类目', '加购用户数', '无结果率', '收藏率'], rows: [['零食饮料', '121', '13%', '8.1%'], ['个护清洁', '74', '18%', '7.0%'], ['母婴用品', '61', '20%', '6.4%'], ['家居百货', '80', '29%', '4.8%']], conclusion: '近期家居百货问题更明显。', hint: '适合讲优先级。' },
+                '7d': { title: '按商品类目对比', head: ['商品类目', '加购用户数', '无结果率', '收藏率'], rows: [['零食饮料', '46', '14%', '7.8%'], ['个护清洁', '22', '19%', '6.3%'], ['母婴用品', '18', '23%', '5.9%'], ['家居百货', '35', '31%', '4.1%']], conclusion: '最近一周家居百货仍然最弱。', hint: '可连接到运营策略。' }
+              },
+              user_type: {
+                '30d': { title: '按用户类型对比', head: ['用户类型', '加购用户数', '人均加购次数', '加购率'], rows: [['新用户', '153', '1.24', '1.5%'], ['老用户', '703', '1.24', '8.0%']], conclusion: '新用户加购率远低于老用户，人均加购次数接近但转化率差距极大。', hint: '适合引导到新用户专项分析。' },
+                '14d': { title: '按用户类型对比', head: ['用户类型', '加购用户数', '人均加购次数', '加购率'], rows: [['新用户', '60', '1.14', '1.3%'], ['老用户', '276', '1.24', '7.6%']], conclusion: '近 14 天新用户加购率继续下降。', hint: '可衔接 AB 测试。' },
+                '7d': { title: '按用户类型对比', head: ['用户类型', '加购用户数', '人均加购次数', '加购率'], rows: [['新用户', '20', '1.10', '1.1%'], ['老用户', '101', '1.23', '7.2%']], conclusion: '最近一周新用户几乎没有有效转化。', hint: '适合说明问题正在加剧。' }
+              },
+              channel_source: {
+                '30d': { title: '按渠道来源对比', head: ['渠道', '加购用户数', '人均加购次数', '加购率'], rows: [['苹果端', '355', '1.24', '5.8%'], ['安卓端', '291', '1.24', '4.9%'], ['网页端', '210', '1.24', '3.7%']], conclusion: '网页端加购率最弱，但各渠道新用户都明显弱于老用户。', hint: '适合说明渠道不是唯一解释变量。' },
+                '14d': { title: '按渠道来源对比', head: ['渠道', '加购用户数', '人均加购次数', '加购率'], rows: [['苹果端', '147', '1.24', '5.3%'], ['安卓端', '120', '1.24', '4.2%'], ['网页端', '69', '1.17', '3.1%']], conclusion: '近期网页端加购率下降更明显。', hint: '可连接渠道流量质量。' },
+                '7d': { title: '按渠道来源对比', head: ['渠道', '加购用户数', '人均加购次数', '加购率'], rows: [['苹果端', '58', '1.24', '4.9%'], ['安卓端', '36', '1.25', '3.7%'], ['网页端', '27', '1.07', '2.5%']], conclusion: '最近一周各渠道都在下滑。', hint: '适合说明大盘问题比渠道更根本。' }
+              },
+              city_tier: {
+                '30d': {
+                  全部: { title: '按城市等级对比', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '230', '1.24', '5.6%'], ['新一线', '299', '1.24', '4.7%'], ['二线及以下', '327', '1.24', '3.1%']], conclusion: '低线城市加购率偏低，但新用户问题在所有城市等级都存在。', hint: '适合说明为什么不能直接改版前后对比。' },
+                  新用户: { title: '按城市等级对比（新用户）', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '56', '1.06', '2.3%'], ['新一线', '86', '1.06', '1.6%'], ['二线及以下', '11', '1.14', '0.9%']], conclusion: '新用户在低线城市的加购率更低，是转化偏弱的重要原因。', hint: '说明同样是新用户，质量结构也会影响判断。' },
+                  老用户: { title: '按城市等级对比（老用户）', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '174', '1.30', '7.6%'], ['新一线', '213', '1.28', '7.2%'], ['二线及以下', '316', '1.21', '5.0%']], conclusion: '老用户整体更稳，但不同城市等级仍有差异。', hint: '适合和新用户对照说明结构影响。' }
+                },
+                '14d': {
+                  全部: { title: '按城市等级对比', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '95', '1.24', '5.1%'], ['新一线', '125', '1.24', '4.1%'], ['二线及以下', '116', '1.20', '2.8%']], conclusion: '近期低线城市占比升高会拖累整体加购率。', hint: '适合连接实验动机。' },
+                  新用户: { title: '按城市等级对比（新用户）', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '24', '1.04', '2.0%'], ['新一线', '34', '1.06', '1.4%'], ['二线及以下', '2', '1.10', '0.8%']], conclusion: '近 14 天新用户更多集中在低线城市，直接拉低整体。', hint: '说明直接看改版前后会混入来源结构变化。' },
+                  老用户: { title: '按城市等级对比（老用户）', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '71', '1.28', '7.0%'], ['新一线', '91', '1.27', '6.5%'], ['二线及以下', '114', '1.19', '4.6%']], conclusion: '老用户也受城市等级影响，但波动小于新用户。', hint: '适合强调实验需要随机分流而不是前后对比。' }
+                },
+                '7d': {
+                  全部: { title: '按城市等级对比', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '36', '1.22', '4.8%'], ['新一线', '41', '1.22', '3.8%'], ['二线及以下', '44', '1.07', '2.4%']], conclusion: '最近一周低线城市占比更高。', hint: '说明外部结构会扰动判断。' },
+                  新用户: { title: '按城市等级对比（新用户）', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '9', '1.00', '1.7%'], ['新一线', '11', '1.05', '1.2%'], ['二线及以下', '0', '—', '0.7%']], conclusion: '最近一周新用户在低线城市几乎没有加购。', hint: '适合解释为什么实验对象应聚焦新用户。' },
+                  老用户: { title: '按城市等级对比（老用户）', head: ['城市等级', '加购用户数', '人均加购次数', '加购率'], rows: [['一线城市', '27', '1.27', '6.6%'], ['新一线', '30', '1.24', '6.1%'], ['二线及以下', '44', '1.19', '4.0%']], conclusion: '老用户在各城市等级都明显优于新用户。', hint: '可与新用户场景并排讲解。' }
+                }
+              },
+              is_member: {
+                '30d': {
+                  全部: { title: '按是否会员对比', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '312', '1.25', '6.1%'], ['非会员', '544', '1.24', '2.6%']], conclusion: '会员与非会员的加购率差异也会显著影响整体指标。', hint: '适合做控制变量案例。' },
+                  新用户: { title: '按是否会员对比（新用户）', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '50', '1.08', '2.4%'], ['非会员', '103', '1.24', '1.3%']], conclusion: '新用户里会员身份有帮助，但无法消除整体转化偏弱。', hint: '说明不能只靠用户等级解释方案效果。' },
+                  老用户: { title: '按是否会员对比（老用户）', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '262', '1.28', '7.4%'], ['非会员', '441', '1.21', '5.1%']], conclusion: '老用户无论是否会员都强于新用户，核心仍是新手适配问题。', hint: '适合帮助面试时讲清"会员不是根因"。' }
+                },
+                '14d': {
+                  全部: { title: '按是否会员对比', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '124', '1.22', '5.6%'], ['非会员', '212', '1.23', '2.2%']], conclusion: '近期非会员占比更高，也会拉低大盘加购率。', hint: '可作为课堂讨论：运营活动影响多大？' },
+                  新用户: { title: '按是否会员对比（新用户）', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '19', '1.05', '2.0%'], ['非会员', '41', '1.15', '1.1%']], conclusion: '近 14 天新增流量里非会员更多，整体质量偏弱。', hint: '可连接渠道和活动变化。' },
+                  老用户: { title: '按是否会员对比（老用户）', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '105', '1.26', '7.0%'], ['非会员', '171', '1.20', '4.7%']], conclusion: '老用户即便非会员，也显著好于新用户。', hint: '可帮助论证实验应只针对新用户。' }
+                },
+                '7d': {
+                  全部: { title: '按是否会员对比', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '45', '1.24', '5.1%'], ['非会员', '76', '1.19', '1.9%']], conclusion: '最近一周非会员结构更重。', hint: '用于强调同时期随机对照的必要性。' },
+                  新用户: { title: '按是否会员对比（新用户）', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '7', '1.00', '1.8%'], ['非会员', '13', '1.15', '0.9%']], conclusion: '最近一周新用户中的非会员群体贡献了更多低质量流量。', hint: '适合解释为什么观察值会随活动波动。' },
+                  老用户: { title: '按是否会员对比（老用户）', head: ['会员状态', '加购用户数', '人均加购次数', '加购率'], rows: [['会员', '38', '1.26', '6.6%'], ['非会员', '63', '1.19', '4.3%']], conclusion: '老用户仍保持稳定高于新用户的表现。', hint: '可与新用户会员结构同时展示。' }
+                }
+              }
+            }
+          }
+        },
+        submit_ai_search: {
+          count: {
+            label: '搜索提交次数',
+            summary: {
+              '30d': [['近 30 天搜索提交次数', '100,000'], ['新用户占比', '45.3%'], ['结果页追问占比', '12.8%'], ['活动入口占比', '9.6%']],
+              '14d': [['近 14 天搜索提交次数', '48,000'], ['新用户占比', '46.1%'], ['结果页追问占比', '13.5%'], ['活动入口占比', '10.8%']],
+              '7d': [['近 7 天搜索提交次数', '22,800'], ['新用户占比', '46.3%'], ['结果页追问占比', '14.2%'], ['活动入口占比', '11.3%']]
+            },
+            trend: {
+              '30d': [4100,3980,4020,3950,3890,3840,3760,3710,3680,3600,3580,3520,3470,3430,3390,3350,3310,3280,3240,3200,3160,3120,3080,3040,3000,2970,2930,2890,2860,2820],
+              '14d': [1980,1940,1900,1880,1840,1810,1780,1750,1720,1690,1660,1630,1600,1570],
+              '7d': [980,950,920,890,860,830,800]
+            },
+            compare: {
+              keyword_category: {
+                '30d': { title: '按搜索词类目对比', head: ['搜索词类目', '提交次数', '点击率', '加购率'], rows: [['零食饮料', '33,200', '31.0%', '4.1%'], ['个护清洁', '24,700', '27.4%', '2.9%'], ['母婴用品', '20,100', '24.2%', '2.1%'], ['家居百货', '22,000', '21.3%', '1.7%']], conclusion: '类目之间效率差异明显，家居百货更弱。', hint: '适合说明类目结构影响。' },
+                '14d': { title: '按搜索词类目对比', head: ['搜索词类目', '提交次数', '点击率', '加购率'], rows: [['零食饮料', '16,020', '28.8%', '3.2%'], ['个护清洁', '11,880', '25.6%', '2.4%'], ['母婴用品', '9,540', '23.0%', '1.9%'], ['家居百货', '10,560', '19.8%', '1.4%']], conclusion: '近期家居百货持续偏弱。', hint: '可过渡到结果供给问题。' },
+                '7d': { title: '按搜索词类目对比', head: ['搜索词类目', '提交次数', '点击率', '加购率'], rows: [['零食饮料', '7,520', '26.4%', '2.6%'], ['个护清洁', '5,480', '23.1%', '2.0%'], ['母婴用品', '4,620', '21.0%', '1.5%'], ['家居百货', '5,180', '18.2%', '1.1%']], conclusion: '最近一周家居百货仍最差。', hint: '适合说明问题不是偶发。' }
+              },
+              search_entry: {
+                '30d': { title: '按搜索入口对比', head: ['搜索入口', '提交次数', '点击率', '加购率'], rows: [['首页搜索框', '77,500', '29.0%', '3.3%'], ['结果页追问', '12,800', '32.5%', '4.4%'], ['活动页快捷入口', '9,700', '18.3%', '1.2%']], conclusion: '活动页入口质量明显偏低。', hint: '适合引导学员思考流量质量。' },
+                '14d': { title: '按搜索入口对比', head: ['搜索入口', '提交次数', '点击率', '加购率'], rows: [['首页搜索框', '36,840', '27.8%', '3.0%'], ['结果页追问', '6,480', '30.6%', '3.9%'], ['活动页快捷入口', '4,680', '16.0%', '0.9%']], conclusion: '近期活动入口质量更差。', hint: '可与 AB 测试中的流量控制做对比。' },
+                '7d': { title: '按搜索入口对比', head: ['搜索入口', '提交次数', '点击率', '加购率'], rows: [['首页搜索框', '17,520', '26.2%', '2.5%'], ['结果页追问', '3,240', '29.8%', '3.4%'], ['活动页快捷入口', '2,040', '14.3%', '0.8%']], conclusion: '最近一周活动入口用户质量偏低。', hint: '适合连接“为什么不能直接看改版前后”。' }
+              },
+              user_type: {
+                '30d': { title: '按用户类型对比', head: ['用户类型', '提交次数', '占比', '加购率'], rows: [['新用户', '45,320', '45.3%', '1.5%'], ['老用户', '54,680', '54.7%', '8.0%']], conclusion: '整体异常本质上是新用户表现偏弱。', hint: '适合引导到用户分群。' },
+                '14d': { title: '按用户类型对比', head: ['用户类型', '提交次数', '占比', '加购率'], rows: [['新用户', '22,120', '46.1%', '1.3%'], ['老用户', '25,880', '53.9%', '7.6%']], conclusion: '最近 14 天差异更大。', hint: '可强调问题加剧。' },
+                '7d': { title: '按用户类型对比', head: ['用户类型', '提交次数', '占比', '加购率'], rows: [['新用户', '10,560', '46.3%', '1.1%'], ['老用户', '12,240', '53.7%', '7.2%']], conclusion: '最近 7 天新用户更差。', hint: '适合作为 AB 测试动机。' }
+              },
+              channel_source: {
+                '30d': { title: '按渠道来源对比', head: ['渠道', '提交次数', '无结果率', '加购率'], rows: [['苹果端', '40,000', '12%', '5.8%'], ['安卓端', '35,000', '16%', '4.9%'], ['网页端', '25,000', '27%', '3.7%']], conclusion: '网页端更弱，但新用户问题在所有渠道都存在。', hint: '适合说明渠道不是唯一解释。' },
+                '14d': { title: '按渠道来源对比', head: ['渠道', '提交次数', '无结果率', '加购率'], rows: [['苹果端', '18,900', '13%', '5.3%'], ['安卓端', '16,900', '17%', '4.2%'], ['网页端', '12,200', '29%', '3.1%']], conclusion: '近期网页端问题更突出。', hint: '适合连接渠道流量变化。' },
+                '7d': { title: '按渠道来源对比', head: ['渠道', '提交次数', '无结果率', '加购率'], rows: [['苹果端', '9,200', '14%', '4.9%'], ['安卓端', '8,100', '18%', '3.7%'], ['网页端', '5,500', '31%', '2.5%']], conclusion: '最近一周网页端更弱，但仍不能解释全部问题。', hint: '可连接 AB 设计中的随机分流。' }
+              }
+            }
+          },
+          uv: {
+            label: '发起搜索用户数',
+            summary: {
+              '30d': [['近 30 天发起搜索用户数', '82,400'], ['新用户占比', '43.7%'], ['人均搜索次数', '1.21'], ['活动入口用户占比', '8.8%']],
+              '14d': [['近 14 天发起搜索用户数', '39,600'], ['新用户占比', '44.4%'], ['人均搜索次数', '1.21'], ['活动入口用户占比', '9.5%']],
+              '7d': [['近 7 天发起搜索用户数', '18,100'], ['新用户占比', '44.8%'], ['人均搜索次数', '1.26'], ['活动入口用户占比', '10.1%']]
+            },
+            trend: {
+              '30d': [3360,3300,3260,3200,3160,3110,3060,3020,2980,2940,2910,2870,2830,2800,2760,2730,2690,2660,2620,2580,2550,2520,2490,2460,2430,2400,2370,2340,2310,2280],
+              '14d': [1620,1590,1560,1530,1500,1470,1440,1410,1380,1350,1320,1290,1260,1230],
+              '7d': [820,800,780,750,730,710,690]
+            },
+            compare: {
+              user_type: {
+                '30d': { title: '按用户类型对比', head: ['用户类型', '发起搜索用户数', '人均搜索次数', '加购转化率'], rows: [['新用户', '36,010', '1.26', '1.5%'], ['老用户', '46,390', '1.18', '8.0%']], conclusion: '新用户搜索意愿并不低，但后续转化弱。', hint: '适合说明问题不在入口曝光。' },
+                '14d': { title: '按用户类型对比', head: ['用户类型', '发起搜索用户数', '人均搜索次数', '加购转化率'], rows: [['新用户', '17,550', '1.26', '1.3%'], ['老用户', '22,050', '1.18', '7.6%']], conclusion: '近期新用户持续弱。', hint: '可衔接 AB 测试。' },
+                '7d': { title: '按用户类型对比', head: ['用户类型', '发起搜索用户数', '人均搜索次数', '加购转化率'], rows: [['新用户', '8,100', '1.30', '1.1%'], ['老用户', '10,000', '1.22', '7.2%']], conclusion: '最近一周新用户更弱。', hint: '适合作为实验对象选择依据。' }
+              },
+              channel_source: {
+                '30d': { title: '按渠道来源对比', head: ['渠道', '发起搜索用户数', '人均搜索次数', '加购转化率'], rows: [['苹果端', '33,080', '1.21', '5.8%'], ['安卓端', '28,740', '1.22', '4.9%'], ['网页端', '20,580', '1.22', '3.7%']], conclusion: '网页端更弱，但不是唯一解释。', hint: '适合过渡到控制变量。' },
+                '14d': { title: '按渠道来源对比', head: ['渠道', '发起搜索用户数', '人均搜索次数', '加购转化率'], rows: [['苹果端', '15,690', '1.20', '5.3%'], ['安卓端', '13,940', '1.21', '4.2%'], ['网页端', '9,970', '1.22', '3.1%']], conclusion: '近期网页端更差。', hint: '可连接"来源变化会影响结果判断"。' },
+                '7d': { title: '按渠道来源对比', head: ['渠道', '发起搜索用户数', '人均搜索次数', '加购转化率'], rows: [['苹果端', '7,560', '1.22', '4.9%'], ['安卓端', '6,680', '1.21', '3.7%'], ['网页端', '3,860', '1.42', '2.5%']], conclusion: '最近一周不同端差异更明显。', hint: '用于说明外部波动。' }
+              },
+              city_tier: {
+                '30d': {
+                  全部: { title: '按城市等级对比', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '18,200', '11%', '5.6%'], ['新一线', '24,100', '14%', '4.7%'], ['二线及以下', '40,100', '22%', '3.1%']], conclusion: '不同用户质量结构会显著影响整体效果。', hint: '适合说明为什么不能直接改版前后对比。' },
+                  新用户: { title: '按城市等级对比（新用户）', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '6,900', '15%', '2.3%'], ['新一线', '10,700', '18%', '1.6%'], ['二线及以下', '18,400', '29%', '0.9%']], conclusion: '新用户在低线城市的无结果率更高，是转化偏弱的重要原因。', hint: '说明同样是新用户，质量结构也会影响判断。' },
+                  老用户: { title: '按城市等级对比（老用户）', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '11,300', '8%', '7.6%'], ['新一线', '13,400', '10%', '7.2%'], ['二线及以下', '21,700', '16%', '5.0%']], conclusion: '老用户整体更稳，但不同城市等级仍有明显差异。', hint: '适合和新用户对照说明结构影响。' }
+                },
+                '14d': {
+                  全部: { title: '按城市等级对比', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '8,900', '12%', '5.1%'], ['新一线', '11,700', '15%', '4.1%'], ['二线及以下', '19,000', '23%', '2.8%']], conclusion: '近期低线城市占比升高会拖累整体结果。', hint: '适合连接实验动机。' },
+                  新用户: { title: '按城市等级对比（新用户）', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '3,500', '16%', '2.0%'], ['新一线', '5,200', '19%', '1.4%'], ['二线及以下', '8,900', '30%', '0.8%']], conclusion: '近 14 天新用户更多集中在低线城市，直接拉低了整体表现。', hint: '说明直接看改版前后会混入来源结构变化。' },
+                  老用户: { title: '按城市等级对比（老用户）', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '5,400', '9%', '7.0%'], ['新一线', '6,500', '11%', '6.5%'], ['二线及以下', '10,100', '17%', '4.6%']], conclusion: '老用户也受城市等级影响，但波动小于新用户。', hint: '适合强调实验需要随机分流而不是前后对比。' }
+                },
+                '7d': {
+                  全部: { title: '按城市等级对比', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '4,100', '13%', '4.8%'], ['新一线', '5,100', '16%', '3.8%'], ['二线及以下', '8,900', '25%', '2.4%']], conclusion: '最近一周低线城市占比更高。', hint: '说明外部结构会扰动判断。' },
+                  新用户: { title: '按城市等级对比（新用户）', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '1,500', '17%', '1.7%'], ['新一线', '2,300', '20%', '1.2%'], ['二线及以下', '4,300', '31%', '0.7%']], conclusion: '最近一周新用户问题主要集中在低线城市。', hint: '适合解释为什么实验对象应聚焦新用户。' },
+                  老用户: { title: '按城市等级对比（老用户）', head: ['城市等级', '发起搜索用户数', '无结果率', '加购转化率'], rows: [['一线城市', '2,600', '9%', '6.6%'], ['新一线', '2,800', '12%', '6.1%'], ['二线及以下', '4,600', '18%', '4.0%']], conclusion: '老用户在各城市等级都明显优于新用户。', hint: '可与新用户场景并排讲解。' }
+                }
+              },
+              is_member: {
+                '30d': {
+                  全部: { title: '按是否会员对比', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '26,500', '34.2%', '6.1%'], ['非会员', '55,900', '25.4%', '2.6%']], conclusion: '会员与非会员的质量差异也会显著影响整体指标。', hint: '适合做控制变量案例。' },
+                  新用户: { title: '按是否会员对比（新用户）', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '6,800', '18.6%', '2.4%'], ['非会员', '29,200', '10.7%', '1.3%']], conclusion: '新用户里会员身份有帮助，但无法消除整体转化偏弱问题。', hint: '说明不能只靠用户等级解释方案效果。' },
+                  老用户: { title: '按是否会员对比（老用户）', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '19,700', '39.6%', '7.4%'], ['非会员', '26,700', '31.1%', '5.1%']], conclusion: '老用户无论是否会员都强于新用户，说明核心仍是新手适配问题。', hint: '适合帮助面试时讲清"会员不是根因"。' }
+                },
+                '14d': {
+                  全部: { title: '按是否会员对比', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '12,300', '32.8%', '5.6%'], ['非会员', '27,300', '24.1%', '2.2%']], conclusion: '近期非会员占比更高，也会拉低大盘。', hint: '可作为课堂讨论：运营活动影响多大？' },
+                  新用户: { title: '按是否会员对比（新用户）', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '3,100', '17.5%', '2.0%'], ['非会员', '14,500', '9.8%', '1.1%']], conclusion: '近 14 天新增流量里非会员更多，整体质量偏弱。', hint: '可连接渠道和活动变化。' },
+                  老用户: { title: '按是否会员对比（老用户）', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '9,200', '37.9%', '7.0%'], ['非会员', '12,800', '30.2%', '4.7%']], conclusion: '老用户即便非会员，也显著好于新用户。', hint: '可帮助论证实验应只针对新用户。' }
+                },
+                '7d': {
+                  全部: { title: '按是否会员对比', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '5,400', '31.9%', '5.1%'], ['非会员', '12,700', '23.5%', '1.9%']], conclusion: '最近一周非会员结构更重。', hint: '用于强调同时期随机对照的必要性。' },
+                  新用户: { title: '按是否会员对比（新用户）', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '1,400', '16.8%', '1.8%'], ['非会员', '6,700', '9.1%', '0.9%']], conclusion: '最近一周新用户中的非会员群体贡献了更多低质量流量。', hint: '适合解释为什么观察值会随活动波动。' },
+                  老用户: { title: '按是否会员对比（老用户）', head: ['会员状态', '发起搜索用户数', '点击率', '加购转化率'], rows: [['会员', '4,000', '36.7%', '6.6%'], ['非会员', '6,000', '29.4%', '4.3%']], conclusion: '老用户仍保持稳定高于新用户的表现。', hint: '可与新用户会员结构同时展示。' }
+                }
+              },
+            }
+          }
+        }
+      },
+      segmentScenarios: {
+        user_type: {
+          conversion: {
+            '30d': {
+              title: '新老用户加购转化率对比',
+              bars: [['新用户', 1.5, '#ef4444'], ['老用户', 8.0, '#10b981'], ['整体', 3.0, '#3b82f6']],
+              summary: [['新用户', '1.5%'], ['老用户', '8.0%'], ['差距倍数', '5.3 倍']],
+              head: ['分组', '搜索提交数', '点击结果数', '点击率', '加购数', '加购转化率'],
+              rows: [['新用户', '45,320', '5,438', '12.0%', '680', '1.5%'], ['老用户', '54,680', '22,966', '42.0%', '4,373', '8.0%'], ['整体', '100,000', '28,404', '28.4%', '5,053', '3.0%']],
+              conclusion: '新用户表现明显弱于老用户，整体转化率被大量新用户行为拉低。'
+            },
+            '14d': {
+              title: '近 14 天新老用户加购转化率对比',
+              bars: [['新用户', 1.3, '#ef4444'], ['老用户', 7.6, '#10b981'], ['整体', 2.8, '#3b82f6']],
+              summary: [['新用户', '1.3%'], ['老用户', '7.6%'], ['差距倍数', '5.8 倍']],
+              head: ['分组', '搜索提交数', '点击结果数', '点击率', '加购数', '加购转化率'],
+              rows: [['新用户', '22,120', '2,481', '11.2%', '288', '1.3%'], ['老用户', '25,880', '10,090', '39.0%', '1,968', '7.6%'], ['整体', '48,000', '12,571', '26.2%', '2,256', '4.7%']],
+              conclusion: '越看近期，问题越集中，说明这是近期恶化的异常而不是长期稳定差异。'
+            },
+            '7d': {
+              title: '近 7 天新老用户加购转化率对比',
+              bars: [['新用户', 1.1, '#ef4444'], ['老用户', 7.2, '#10b981'], ['整体', 2.5, '#3b82f6']],
+              summary: [['新用户', '1.1%'], ['老用户', '7.2%'], ['差距倍数', '6.5 倍']],
+              head: ['分组', '搜索提交数', '点击结果数', '点击率', '加购数', '加购转化率'],
+              rows: [['新用户', '10,560', '1,082', '10.2%', '116', '1.1%'], ['老用户', '12,240', '4,651', '38.0%', '881', '7.2%'], ['整体', '22,800', '5,733', '25.1%', '997', '4.4%']],
+              conclusion: '最近 7 天新用户表现更差，说明当前问题正在加剧。'
+            }
+          },
+          clickRate: {
+            '30d': {
+              title: '新老用户点击率对比',
+              bars: [['新用户', 12.0, '#ef4444'], ['老用户', 42.0, '#10b981'], ['整体', 28.4, '#3b82f6']],
+              summary: [['新用户', '12.0%'], ['老用户', '42.0%'], ['差异', '30 个百分点']],
+              head: ['分组', '搜索提交数', '点击结果数', '点击率'],
+              rows: [['新用户', '45,320', '5,438', '12.0%'], ['老用户', '54,680', '22,966', '42.0%'], ['整体', '100,000', '28,404', '28.4%']],
+              conclusion: '问题在点击之前就已经出现，新用户在看到结果后更少继续点击。'
+            },
+            '14d': null,
+            '7d': null
+          },
+          addCartCount: {
+            '30d': {
+              title: '新老用户加购数对比',
+              bars: [['新用户', 680, '#ef4444'], ['老用户', 4373, '#10b981']],
+              summary: [['新用户加购数', '680'], ['老用户加购数', '4,373'], ['结构判断', '新用户贡献偏低']],
+              head: ['分组', '加购数', '占整体比重'],
+              rows: [['新用户', '680', '13.5%'], ['老用户', '4,373', '86.5%']],
+              conclusion: '从数量视角看，老用户贡献了绝大部分加购，新用户价值未被有效释放。'
+            },
+            '14d': null,
+            '7d': null
+          }
+        },
+        channel_source: {
+          conversion: {
+            '30d': {
+              title: '按渠道加购转化率对比',
+              bars: [['苹果端', 5.8, '#3b82f6'], ['安卓端', 4.9, '#10b981'], ['网页端', 3.7, '#ef4444']],
+              summary: [['苹果端', '5.8%'], ['安卓端', '4.9%'], ['网页端', '3.7%']],
+              head: ['渠道', '新用户加购率', '老用户加购率'],
+              rows: [['苹果端', '1.8%', '8.5%'], ['安卓端', '1.2%', '7.6%'], ['网页端', '0.9%', '7.2%']],
+              conclusion: '不同渠道都有差异，但“新用户远弱于老用户”的规律在所有渠道都成立。'
+            },
+            '14d': null,
+            '7d': null
+          },
+          clickRate: { '30d': null, '14d': null, '7d': null },
+          addCartCount: { '30d': null, '14d': null, '7d': null }
+        }
+      },
+      segmentChannelRows: [['苹果端', '1.8%', '8.5%'], ['安卓端', '1.2%', '7.6%'], ['网页端', '0.9%', '7.2%']],
+      funnelScenarios: {
+        user_type: {
+          leftTitle: '新用户漏斗',
+          rightTitle: '老用户漏斗',
+          left: [['① 提交搜索', '45,320', '100%', '—'], ['② 查看结果页', '44,300', '97.8%', '97.8%'], ['③ 点击商品', '5,320', '11.8%', '12.0%'], ['④ 加购', '680', '1.5%', '12.8%']],
+          right: [['① 提交搜索', '54,680', '100%', '—'], ['② 查看结果页', '52,800', '96.5%', '96.5%'], ['③ 点击商品', '23,600', '43.4%', '44.7%'], ['④ 加购', '4,373', '8.0%', '18.5%']]
+        },
+        channel_source: {
+          leftTitle: '网页端漏斗',
+          rightTitle: '苹果端漏斗',
+          left: [['① 提交搜索', '25,000', '100%', '—'], ['② 查看结果页', '24,000', '96.0%', '96.0%'], ['③ 点击商品', '6,600', '26.4%', '27.5%'], ['④ 加购', '925', '3.7%', '14.0%']],
+          right: [['① 提交搜索', '40,000', '100%', '—'], ['② 查看结果页', '38,800', '97.0%', '97.0%'], ['③ 点击商品', '15,130', '37.8%', '39.0%'], ['④ 加购', '2,320', '5.8%', '15.4%']]
+        }
+      },
+      funnelFocus: {
+        step12: '<div class="timeline"><div class="timeline-item"><strong>基本无差异：提交搜索 → 查看结果页</strong><div class="page-subtitle">新用户查看结果率 97.8%，老用户 96.5%，两组几乎一样——提交搜索后结果页自动加载，有无结果都会展示页面，因此这一步几乎不流失。</div></div><div class="timeline-item"><strong>启示</strong><div class="page-subtitle">这说明问题不在"能不能看到结果"，而在"看到结果后为什么不点击"。优化重点应放在后续环节。</div></div></div>',
+        step23: '<div class="timeline"><div class="timeline-item"><strong>最大差异：查看结果页 → 点击商品</strong><div class="page-subtitle">新用户点击率仅 12.0%，老用户 44.7%，差距 32.7 个百分点——这是 1.5% vs 8.0% 的核心原因。</div></div><div class="timeline-item"><strong>归因</strong><div class="page-subtitle">新用户无结果率高（24%），看到空白结果页就走；即使有结果，推荐排序对新用户不够友好，浏览时间仅 8.2 秒，没耐心探索。优化这一步才是关键。</div></div></div>',
+        behavior: '<div class="table-wrap"><table><thead><tr><th>指标</th><th>新用户</th><th>老用户</th></tr></thead><tbody><tr><td>平均浏览时间</td><td>8.2 秒</td><td>22.5 秒</td></tr><tr><td>平均结果展示数</td><td>12.3 个</td><td>8.1 个</td></tr><tr><td>无结果率</td><td>24%</td><td>12%</td></tr><tr><td>翻页率</td><td>5%</td><td>35%</td></tr></tbody></table></div>'
+      },
+      abSteps: [
+        { title: '步骤 1：实验背景回顾', html: '<div class="timeline"><div class="timeline-item"><strong>问题</strong><div class="page-subtitle">新用户 AI 搜索加购转化率仅 1.5%，远低于老用户的 8.0%。漏斗分析发现，两组用户在"提交搜索→查看结果页"几乎没有差异（97.8% vs 96.5%），但"查看结果页→点击商品"这一步差距悬殊（12.0% vs 44.7%），这才是 1.5% vs 8.0% 的核心原因。</div></div><div class="timeline-item"><strong>为什么要做 AB 测试</strong><div class="page-subtitle">这次优化主要面向新用户，如果直接全量改造，很容易同时受到不同时期新用户来源、用户质量、端内活动节奏等因素影响，最后即使指标变化，也不能确定是不是由产品方案修改强相关带来的。</div></div><div class="timeline-item"><strong>实验目的</strong><div class="page-subtitle">因此需要在同一时期对新用户同时开展 AB 测试，用实验组和对照组对比，尽量排除外部波动干扰，更准确判断方案本身是否有效。</div></div><div class="timeline-item"><strong>归因：为什么集中在新用户？</strong><div class="page-subtitle">新用户有两个老用户不具备的劣势：①搜索能力不足——关键词模糊导致无结果率高出 2 倍（24% vs 12%），即使有结果，排序也不够精准；②缺乏历史行为画像——推荐系统无法个性化，结果页商品偏泛、吸引力低。老用户搜索更精准、推荐更个性化，自然点击率更高。所以优化优先补新用户的这两个短板。</div></div><div class="timeline-item"><strong>优化方向</strong><div class="page-subtitle">针对"查看结果页→不点击"的核心流失：① 无结果时在结果页展示"猜你喜欢"兜底推荐，弥补个性化缺失——即使没有精准匹配，也有热门商品可浏览可点击；② 搜索入口增加预置问题引导，弥补搜索能力不足——帮新用户选择更具体关键词，提升有结果率与结果相关性。</div></div></div>' },
+        { title: '步骤 2：实验设计方案', html: '<div class="table-wrap"><table><thead><tr><th>要素</th><th>内容</th></tr></thead><tbody><tr><td>实验假设</td><td>在同一时期对新用户随机分流后，实验组相较对照组可将 AI 搜索加购转化率从 1.5% 提升至 3.0% 以上，且提升主要来自方案本身而不是流量结构变化。</td></tr><tr><td>核心指标</td><td>新用户 AI 搜索→加购转化率；护栏指标为新用户无结果率</td></tr><tr><td>实验变量</td><td>结果页：①无结果时底部增加"猜你喜欢"推荐区域——弥补新用户缺乏个性化画像的短板，确保即使无精准匹配也有商品可点击；②搜索入口增加预置问题引导——弥补新用户搜索能力不足的短板，帮他们选择更具体关键词以提升有结果率和结果相关性。其余链路、活动曝光和流量分配规则保持一致</td></tr><tr><td>对照组</td><td>同一时期进入当前结果页的新用户，保持原方案不变</td></tr><tr><td>分流方式</td><td>新用户在同一时期按 50% / 50% 随机进入实验组和对照组，尽量均衡渠道来源、用户质量和端内活动影响</td></tr><tr><td>样本量</td><td>每组 10,000 新用户，共 20,000</td></tr><tr><td>实验时长</td><td>7 天</td></tr><tr><td>决策标准</td><td>实验组相对对照组提升 ≥ 100%、p &lt; 0.05，且护栏指标无显著恶化，才能判断效果与方案改动强相关并建议上线</td></tr></tbody></table></div>' },
+        { title: '步骤 3：实验过程数据', html: '<div class="table-wrap"><table><thead><tr><th>日期</th><th>实验组转化率</th><th>对照组转化率</th><th>相对提升</th><th>累计样本量</th></tr></thead><tbody><tr><td>Day 1</td><td>1.8%</td><td>1.4%</td><td>+28.6%</td><td>2,860</td></tr><tr><td>Day 2</td><td>1.9%</td><td>1.5%</td><td>+26.7%</td><td>5,720</td></tr><tr><td>Day 3</td><td>2.2%</td><td>1.6%</td><td>+37.5%</td><td>8,580</td></tr><tr><td>Day 4</td><td>2.4%</td><td>1.5%</td><td>+60.0%</td><td>11,440</td></tr><tr><td>Day 5</td><td>2.6%</td><td>1.7%</td><td>+52.9%</td><td>14,300</td></tr><tr><td>Day 6</td><td>2.8%</td><td>1.6%</td><td>+75.0%</td><td>17,160</td></tr><tr><td>Day 7</td><td>3.1%</td><td>1.5%</td><td>+106.7%</td><td>20,000</td></tr></tbody></table></div><div class="note" style="margin-top:16px;">趋势含义：实验组持续高于对照组，且后期差距扩大，说明方案对新用户转化改善明显。</div>' },
+        { title: '步骤 4：实验结果判断', html: '<div class="timeline"><div class="timeline-item"><strong>实验结论</strong><div class="page-subtitle success-text">建议全量上线</div></div><div class="timeline-item"><strong>核心结果</strong><div class="page-subtitle">实验组 3.1% vs 对照组 1.5%，相对提升 <span class="success-text">+106.7%</span></div></div><div class="timeline-item"><strong>统计结论</strong><div class="page-subtitle">p = 0.003 &lt; 0.05，差异有统计学意义</div></div><div class="timeline-item"><strong>护栏指标</strong><div class="page-subtitle">新用户无结果率从 24% 降到 15%，无明显负面影响</div></div></div><div class="note" style="margin-top:16px;">面试补充点：即使实验失败，也能帮助团队排除无效方案，关键是把假设、指标和判断标准说清楚。</div>' }
+      ]
+    };
+
+    const state = {
+      currentPage: 'implementation',
+      trendVisible: ['solveRate', 'transferRate'],
+      filter: {
+        event: 'click_add_cart_after_ai',
+        metric: 'count',
+        range: '30d',
+        attribute: 'result_status',
+        attributeValue: '全部',
+        compare: 'price_band'
+      },
+      segment: { event: 'click_add_cart_after_ai', metric: 'conversion', group: 'user_type', range: '30d', side: 'channel' },
+      funnel: { group: 'user_type', range: '30d', focus: 'step23' },
+      abIndex: 0
+    };
+
+    const pageTitle = document.getElementById('page-title');
+    const pageSubtitle = document.getElementById('page-subtitle');
+    const navButtons = document.querySelectorAll('.nav-button');
+    const pageSections = document.querySelectorAll('.page-section');
+
+    function renderRows(targetId, rows, emphasisIndex = null) {
+      const target = document.getElementById(targetId);
+      target.innerHTML = rows.map((row) => `
+        <tr>
+          ${row.map((cell, index) => `<td class="${emphasisIndex === index ? 'highlight' : ''}">${cell}</td>`).join('')}
+        </tr>
+      `).join('');
+    }
+
+    function renderMetrics() {
+      const grid = document.getElementById('metric-grid');
+      grid.innerHTML = data.metrics.map((item) => `
+        <div class="metric-card">
+          <div class="metric-top">
+            <div>
+              <div class="metric-name">${item.name}</div>
+              <div class="metric-value">${item.value}</div>
+            </div>
+            <span class="state ${item.status}">${item.label}</span>
+          </div>
+          <div class="sparkline">
+            ${item.trend.map((value) => `<span style="height:${Math.max(20, value)}px"></span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTrendToggle() {
+      const container = document.getElementById('trend-toggle');
+      const options = [['solveRate', 'AI 独立解决率'], ['transferRate', '转人工率'], ['addCartRate', '加购转化率']];
+      container.innerHTML = options.map(([key, label]) => `<button class="chip ${state.trendVisible.includes(key) ? 'active' : ''}" data-trend="${key}">${label}</button>`).join('');
+      container.querySelectorAll('[data-trend]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const key = button.dataset.trend;
+          if (state.trendVisible.includes(key)) {
+            if (state.trendVisible.length > 1) state.trendVisible = state.trendVisible.filter((item) => item !== key);
+          } else {
+            state.trendVisible.push(key);
+          }
+          renderTrendToggle();
+          drawTrendChart();
+          updateMetricAlert();
+        });
+      });
+    }
+
+    function drawTrendChart() {
+      const svg = document.getElementById('trend-chart');
+      const width = 760;
+      const height = 240;
+      const padding = 24;
+      const max = 60;
+      const min = 0;
+      const stepX = (width - padding * 2) / (data.trendDays.length - 1);
+      const toY = (value) => height - padding - ((value - min) / (max - min)) * (height - padding * 2);
+      const palette = { solveRate: '#3b82f6', transferRate: '#ef4444', addCartRate: '#10b981' };
+      const buildPath = (key) => data.trendDays.map((item, index) => `${index === 0 ? 'M' : 'L'} ${padding + stepX * index} ${toY(item[key])}`).join(' ');
+      const baselineY = toY(55);
+      const xLabels = [1, 10, 20, 30].map((day) => {
+        const x = padding + stepX * (day - 1);
+        return `<text x="${x}" y="228" fill="#94a3b8" font-size="11" text-anchor="middle">第 ${day} 天</text>`;
+      }).join('');
+      const paths = state.trendVisible.map((key) => `
+        <path d="${buildPath(key)}" fill="none" stroke="${palette[key]}" stroke-width="4" stroke-linecap="round"></path>
+        ${data.trendDays.map((item, index) => `<circle cx="${padding + stepX * index}" cy="${toY(item[key])}" r="3" fill="${palette[key]}"></circle>`).join('')}
+      `).join('');
+      svg.innerHTML = `<line x1="${padding}" y1="${baselineY}" x2="${width - padding}" y2="${baselineY}" stroke="#94a3b8" stroke-dasharray="6 6" stroke-width="2"></line>${paths}${xLabels}`;
+    }
+
+    function updateMetricAlert() {
+      const target = document.getElementById('metric-alert');
+      const hasAddCart = state.trendVisible.includes('addCartRate');
+      target.innerHTML = hasAddCart
+        ? '⚠️ 当前你已经把 <strong>加购转化率</strong> 加入趋势图，可以直接演示“整体长期下滑”的过程。建议下一步进入用户分群，解释是谁拉低了整体表现。'
+        : '⚠️ 关键异常：AI 搜索→加购转化率 <strong>3.0%</strong>，远低于预期 <strong>8%</strong>。建议进入事件分析，按用户分群查看是否存在结构性差异。';
+    }
+
+    function buildSummary(targetId, items) {
+      document.getElementById(targetId).innerHTML = items.map((item) => `<div class="summary-item"><div class="label">${item[0]}</div><div class="value">${item[1]}</div></div>`).join('');
+    }
+
+    function getCurrentEventMeta() {
+      return data.eventCatalog[state.filter.event] || data.eventCatalog.click_add_cart_after_ai;
+    }
+
+    function getCurrentFilterMetricData() {
+      const eventData = data.filterAnalytics[state.filter.event] || data.filterAnalytics.click_add_cart_after_ai;
+      return eventData[state.filter.metric] || eventData.count || eventData.uv;
+    }
+
+    function getFilterCompareOptions() {
+      const eventMeta = getCurrentEventMeta();
+      const eventKeys = eventMeta.attributes.map((item) => item.key);
+      const userKeys = data.userAttributeCatalog.map((item) => item.key);
+      return [...new Set([...eventKeys, ...userKeys])];
+    }
+
+    function getFilterAttributeOptions() {
+      const eventAttributes = getCurrentEventMeta().attributes;
+      const userAttributes = data.userAttributeCatalog;
+      return [...eventAttributes, ...userAttributes.filter((item) => !eventAttributes.some((attribute) => attribute.key === item.key))];
+    }
+
+    function getAttributeMeta(attributeKey) {
+      return getFilterAttributeOptions().find((item) => item.key === attributeKey) || getFilterAttributeOptions()[0];
+    }
+
+    function ensureFilterStateConsistency() {
+      const eventMeta = getCurrentEventMeta();
+      const metricKeys = Object.keys(eventMeta.metrics);
+      if (!metricKeys.includes(state.filter.metric)) state.filter.metric = metricKeys[0];
+      const attributes = getFilterAttributeOptions();
+      if (!attributes.some((item) => item.key === state.filter.attribute)) state.filter.attribute = attributes[0].key;
+      const currentAttribute = getAttributeMeta(state.filter.attribute);
+      if (!currentAttribute.values.includes(state.filter.attributeValue)) state.filter.attributeValue = currentAttribute.values[0];
+      const compareOptions = getFilterCompareOptions();
+      if (!compareOptions.includes(state.filter.compare)) state.filter.compare = compareOptions[0];
+    }
+
+    function populateFilterEventOptions() {
+      const select = document.getElementById('filter-event');
+      select.innerHTML = Object.entries(data.eventCatalog).map(([key, value]) => `<option value="${key}">${value.label}</option>`).join('');
+      select.value = state.filter.event;
+    }
+
+    function populateFilterMetricOptions() {
+      const select = document.getElementById('filter-metric');
+      const metrics = getCurrentEventMeta().metrics;
+      select.innerHTML = Object.entries(metrics).map(([key, label]) => `<option value="${key}">${label}</option>`).join('');
+      select.value = state.filter.metric;
+    }
+
+    function populateFilterAttributeOptions() {
+      const select = document.getElementById('filter-attribute');
+      select.innerHTML = getFilterAttributeOptions().map((item) => `<option value="${item.key}">${item.label}</option>`).join('');
+      select.value = state.filter.attribute;
+    }
+
+    function populateFilterAttributeValues() {
+      const select = document.getElementById('filter-attribute-value');
+      const attribute = getAttributeMeta(state.filter.attribute);
+      select.innerHTML = attribute.values.map((value) => `<option value="${value}">${value}</option>`).join('');
+      select.value = state.filter.attributeValue;
+    }
+
+    function populateFilterCompareOptions() {
+      const select = document.getElementById('filter-compare');
+      select.innerHTML = getFilterCompareOptions().map((key) => `<option value="${key}">${data.filterComparisonCatalog[key] || key}</option>`).join('');
+      select.value = state.filter.compare;
+    }
+
+    function getFilterComparisonScenario() {
+      const metricData = getCurrentFilterMetricData();
+      const compareMap = metricData.compare || {};
+      const compareConfig = compareMap[state.filter.compare];
+      const compareRange = compareConfig?.[state.filter.range];
+      const compareRangeAll = compareRange?.全部;
+      const compareRangeCurrent = compareRange?.[state.filter.attributeValue];
+      const fallbackRange = Object.values(compareMap).find((item) => item?.[state.filter.range])?.[state.filter.range];
+      return compareRangeCurrent || compareRangeAll || compareRange || fallbackRange || { title: '暂无对比数据', head: ['维度', '值'], rows: [['暂无', '暂无']], conclusion: '当前组合暂无演示数据。', hint: '请切换其他维度。' };
+    }
+
+    function drawFilterTrendChart() {
+      const svg = document.getElementById('filter-trend-chart');
+      const width = 760;
+      const height = 240;
+      const padding = 24;
+      const metricData = getCurrentFilterMetricData();
+      const series = metricData.trend[state.filter.range] || [];
+      const max = Math.max(...series, 1);
+      const stepX = series.length > 1 ? (width - padding * 2) / (series.length - 1) : 0;
+      const toY = (value) => height - padding - (value / max) * (height - padding * 2);
+      const points = series.map((value, index) => `${index === 0 ? 'M' : 'L'} ${padding + stepX * index} ${toY(value)}`).join(' ');
+      const labels = series.map((_, index) => `<text x="${padding + stepX * index}" y="228" fill="#94a3b8" font-size="11" text-anchor="middle">${index + 1}</text>`).join('');
+      const circles = series.map((value, index) => `<circle cx="${padding + stepX * index}" cy="${toY(value)}" r="4" fill="#2563eb"></circle>`).join('');
+      svg.innerHTML = `<path d="${points}" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"></path>${circles}${labels}`;
+    }
+
+    function renderFilterSection() {
+      ensureFilterStateConsistency();
+      populateFilterEventOptions();
+      populateFilterMetricOptions();
+      document.getElementById('filter-range').value = state.filter.range;
+      populateFilterAttributeOptions();
+      populateFilterAttributeValues();
+      populateFilterCompareOptions();
+
+      const metricData = getCurrentFilterMetricData();
+      const compareScenario = getFilterComparisonScenario();
+      const eventMeta = getCurrentEventMeta();
+      const attributeMeta = getAttributeMeta(state.filter.attribute);
+      const metricLabel = eventMeta.metrics[state.filter.metric] || metricData.label;
+      const rangeLabel = document.getElementById('filter-range').selectedOptions[0].textContent;
+      const compareLabel = data.filterComparisonCatalog[state.filter.compare] || state.filter.compare;
+
+      buildSummary('filter-summary', metricData.summary[state.filter.range] || metricData.summary['30d']);
+      document.getElementById('filter-trend-title').textContent = `${rangeLabel}${eventMeta.label}${metricLabel}趋势`;
+      document.getElementById('filter-trend-badge').textContent = `默认按时间维度展示 · ${metricLabel}`;
+      document.getElementById('filter-compare-hint').textContent = `当前筛选：${eventMeta.label}｜${attributeMeta.label} = ${state.filter.attributeValue}｜对比查看：${compareLabel}。${compareScenario.hint}`;
+      drawFilterTrendChart();
+
+      document.getElementById('filter-table-title').textContent = compareScenario.title;
+      document.getElementById('filter-table-head').innerHTML = `<tr>${compareScenario.head.map((item) => `<th>${item}</th>`).join('')}</tr>`;
+      renderRows('filter-table-body', compareScenario.rows, compareScenario.head.length - 1);
+      document.getElementById('filter-conclusion').textContent = `${compareScenario.conclusion} 当前属性筛选为“${attributeMeta.label} = ${state.filter.attributeValue}”。`;
+    }
+
+    function getCurrentSegmentScenario() {
+      return data.segmentScenarios[state.segment.group]?.[state.segment.metric]?.[state.segment.range] || data.segmentScenarios.user_type.conversion['30d'];
+    }
+
+    function drawSegmentChart(bars) {
+      const svg = document.getElementById('segment-chart');
+      const width = 520;
+      const height = 240;
+      const padding = 36;
+      const max = Math.max(...bars.map((item) => item[1]), 1);
+      const barWidth = 90;
+      const gap = 48;
+      const startX = 50;
+      svg.innerHTML = bars.map((item, index) => {
+        const x = startX + index * (barWidth + gap);
+        const barHeight = (item[1] / max) * 140;
+        const y = 190 - barHeight;
+        return `
+          <rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="16" fill="${item[2]}"></rect>
+          <text x="${x + barWidth / 2}" y="210" fill="#475569" text-anchor="middle" font-size="13">${item[0]}</text>
+          <text x="${x + barWidth / 2}" y="${y - 10}" fill="#0f172a" text-anchor="middle" font-size="14" font-weight="700">${item[1]}${state.segment.metric === 'addCartCount' ? '' : '%'}</text>
+        `;
+      }).join('');
+    }
+
+    function renderSegmentSide() {
+      const target = document.getElementById('segment-side-content');
+      if (state.segment.side === 'channel') {
+        target.innerHTML = `<div class="table-wrap"><table><thead><tr><th>渠道</th><th>新用户加购率</th><th>老用户加购率</th></tr></thead><tbody>${data.segmentChannelRows.map((row) => `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td></tr>`).join('')}</tbody></table></div><div class="note" style="margin-top:16px;">课堂解释重点：不同渠道绝对值不同，但“新用户更差”这个规律在所有渠道都成立，所以问题不是单一渠道造成的。</div>`;
+      } else {
+        target.innerHTML = '<div class="timeline"><div class="timeline-item"><strong>行为差异</strong><div class="page-subtitle">新用户平均浏览时长 8.2 秒，老用户 22.5 秒；新用户翻页率仅 5%，老用户 35%。</div></div><div class="timeline-item"><strong>解释</strong><div class="page-subtitle">这说明新用户在结果页阶段就失去了继续探索的意愿，并不是只在支付前才流失。</div></div></div>';
+      }
+    }
+
+    function renderSegmentSection() {
+      const scenario = getCurrentSegmentScenario();
+      document.getElementById('segment-group').value = state.segment.group;
+      document.getElementById('segment-metric').value = state.segment.metric;
+      document.getElementById('segment-range').value = state.segment.range;
+      document.getElementById('segment-side').value = state.segment.side;
+      document.getElementById('segment-chart-title').textContent = scenario.title;
+      drawSegmentChart(scenario.bars);
+      buildSummary('segment-summary', scenario.summary);
+      document.getElementById('segment-table-head').innerHTML = `<tr>${scenario.head.map((item) => `<th>${item}</th>`).join('')}</tr>`;
+      renderRows('segment-table-body', scenario.rows, scenario.head.length - 1);
+      document.getElementById('segment-conclusion').textContent = scenario.conclusion;
+      renderSegmentSide();
+    }
+
+    function buildFunnelSteps(targetId, steps) {
+      const classes = ['step-1', 'step-2', 'step-3', 'step-4'];
+      let html = '';
+      steps.forEach((item, index) => {
+        // 步骤卡片：显示步骤名、人数、累计转化率
+        html += `<div class="funnel-step ${classes[index]}"><div>${item[0]}</div><div style="font-size:28px;margin-top:8px;">${item[1]}</div><div style="font-size:13px;margin-top:4px;opacity:0.9;">累计转化率 ${item[2]}</div></div>`;
+        // 步间转化率箭头（当前步之后，非最后一步时，显示从当前步到下一步的转化率）
+        if (index < steps.length - 1) {
+          const nextStepRate = steps[index + 1][3];
+          html += `<div class="funnel-arrow"><span class="funnel-arrow-icon">↓</span><span class="funnel-arrow-rate">步间转化率 <strong>${nextStepRate}</strong></span></div>`;
+        }
+      });
+      document.getElementById(targetId).innerHTML = html;
+    }
+
+    function renderFunnelSection() {
+      const scenario = data.funnelScenarios[state.funnel.group];
+      document.getElementById('funnel-group').value = state.funnel.group;
+      document.getElementById('funnel-focus').value = state.funnel.focus;
+      document.getElementById('funnel-left-title').textContent = scenario.leftTitle;
+      document.getElementById('funnel-right-title').textContent = scenario.rightTitle;
+      buildFunnelSteps('funnel-left', scenario.left);
+      buildFunnelSteps('funnel-right', scenario.right);
+      document.getElementById('funnel-focus-content').innerHTML = data.funnelFocus[state.funnel.focus];
+    }
+
+    function renderAbSection() {
+      const steps = data.abSteps;
+      const stepper = document.getElementById('ab-stepper');
+      stepper.innerHTML = steps.map((item, index) => `<button class="step ${state.abIndex === index ? 'active' : ''}" data-step-index="${index}">${item.title}</button>`).join('');
+      document.getElementById('ab-content').innerHTML = steps[state.abIndex].html;
+      document.getElementById('ab-prev').disabled = state.abIndex === 0;
+      document.getElementById('ab-next').disabled = state.abIndex === steps.length - 1;
+      stepper.querySelectorAll('[data-step-index]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.abIndex = Number(button.dataset.stepIndex);
+          renderAbSection();
+        });
+      });
+    }
+
+    function renderEventManagement() {
+      renderRows('event-management-body', data.events);
+    }
+
+    function switchPage(pageKey) {
+      state.currentPage = pageKey;
+      navButtons.forEach((button) => button.classList.toggle('active', button.dataset.page === pageKey));
+      pageSections.forEach((section) => section.classList.toggle('hidden', section.id !== `page-${pageKey}`));
+      pageTitle.textContent = pages[pageKey].title;
+      pageSubtitle.textContent = pages[pageKey].subtitle;
+
+      if (pageKey === 'event-management') renderEventManagement();
+      if (pageKey === 'metric-dashboard') {
+        renderMetrics();
+        renderTrendToggle();
+        drawTrendChart();
+        updateMetricAlert();
+      }
+      if (pageKey === 'event-filter') renderFilterSection();
+      if (pageKey === 'event-segment') renderSegmentSection();
+      if (pageKey === 'funnel-analysis') renderFunnelSection();
+      if (pageKey === 'ab-test') renderAbSection();
+    }
+
+    navButtons.forEach((button) => button.addEventListener('click', () => switchPage(button.dataset.page)));
+    document.querySelectorAll('[data-goto]').forEach((button) => button.addEventListener('click', () => switchPage(button.dataset.goto)));
+
+    document.getElementById('filter-event').onchange = (event) => {
+      state.filter.event = event.target.value;
+      const metricKeys = Object.keys(getCurrentEventMeta().metrics);
+      const attributeOptions = getFilterAttributeOptions();
+      const matchedAttribute = attributeOptions.find((item) => item.key === state.filter.attribute) || attributeOptions[0];
+      state.filter.metric = metricKeys[0];
+      state.filter.attribute = matchedAttribute.key;
+      if (!matchedAttribute.values.includes(state.filter.attributeValue)) state.filter.attributeValue = matchedAttribute.values[0];
+      if (!getFilterCompareOptions().includes(state.filter.compare)) state.filter.compare = getFilterCompareOptions()[0];
+      renderFilterSection();
+    };
+    document.getElementById('filter-metric').onchange = (event) => {
+      state.filter.metric = event.target.value;
+      renderFilterSection();
+    };
+    document.getElementById('filter-range').onchange = (event) => {
+      state.filter.range = event.target.value;
+      renderFilterSection();
+    };
+    document.getElementById('filter-attribute').onchange = (event) => {
+      state.filter.attribute = event.target.value;
+      state.filter.attributeValue = getAttributeMeta(state.filter.attribute).values[0];
+      renderFilterSection();
+    };
+    document.getElementById('filter-attribute-value').onchange = (event) => {
+      state.filter.attributeValue = event.target.value;
+      renderFilterSection();
+    };
+    document.getElementById('filter-compare').onchange = (event) => {
+      state.filter.compare = event.target.value;
+      renderFilterSection();
+    };
+
+    document.getElementById('segment-group').onchange = (event) => {
+      state.segment.group = event.target.value;
+      renderSegmentSection();
+    };
+    document.getElementById('segment-metric').onchange = (event) => {
+      state.segment.metric = event.target.value;
+      renderSegmentSection();
+    };
+    document.getElementById('segment-range').onchange = (event) => {
+      state.segment.range = event.target.value;
+      renderSegmentSection();
+    };
+    document.getElementById('segment-side').onchange = (event) => {
+      state.segment.side = event.target.value;
+      renderSegmentSection();
+    };
+
+    document.getElementById('funnel-group').onchange = (event) => {
+      state.funnel.group = event.target.value;
+      renderFunnelSection();
+    };
+    document.getElementById('funnel-focus').onchange = (event) => {
+      state.funnel.focus = event.target.value;
+      renderFunnelSection();
+    };
+
+    document.getElementById('ab-prev').onclick = () => {
+      if (state.abIndex > 0) {
+        state.abIndex -= 1;
+        renderAbSection();
+      }
+    };
+    document.getElementById('ab-next').onclick = () => {
+      if (state.abIndex < data.abSteps.length - 1) {
+        state.abIndex += 1;
+        renderAbSection();
+      }
+    };
+
+    switchPage('implementation');
+  </script>
+</body>
+</html>
